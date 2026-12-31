@@ -102,18 +102,50 @@ jobs:
 
       - name: Scan Lean sources for forbidden axioms/sorries
         run: |
-          TARGET_DIRS="clean_sheet submissions/final/lean submissions/every/lean"
-          EXISTING=""
-          for d in $TARGET_DIRS; do
-            [ -d "$d" ] && EXISTING="$EXISTING $d"
-          done
-          if [ -n "$EXISTING" ]; then
-            if grep -rnE '\b(sorry|admit|native_decide|Lean\.ofReduceBool|Lean\.trustCompiler)\b' $EXISTING --include='*.lean'; then
-              echo "ERROR: Forbidden tactic/axiom token found."
-              exit 1
-            fi
-            echo "Clean: zero sorry/admit/native_decide hits."
-          fi
+          python3 - << 'EOF'
+          import os, re, sys
+          BAD = re.compile(r'\b(sorry|admit|native_decide|Lean\.ofReduceBool|Lean\.trustCompiler)\b')
+          def strip_lean_comments(src: str) -> str:
+              out = []
+              i, n, depth = 0, len(src), 0
+              while i < n:
+                  if depth == 0 and src[i:i+2] == '--':
+                      while i < n and src[i] != '\n':
+                          i += 1
+                      continue
+                  if src[i:i+2] == '/-':
+                      depth += 1
+                      i += 2
+                      continue
+                  if depth > 0 and src[i:i+2] == '-/':
+                      depth -= 1
+                      i += 2
+                      continue
+                  if depth == 0:
+                      out.append(src[i])
+                  elif src[i] == '\n':
+                      out.append('\n')
+                  i += 1
+              return ''.join(out)
+          hits = []
+          for d in ("clean_sheet", "submissions/final/lean", "submissions/every/lean"):
+              if not os.path.isdir(d):
+                  continue
+              for dp, _, fns in os.walk(d):
+                  for fn in fns:
+                      if not fn.endswith('.lean'):
+                          continue
+                      fp = os.path.join(dp, fn)
+                      cleaned = strip_lean_comments(open(fp, encoding='utf-8', errors='replace').read())
+                      for ln, line in enumerate(cleaned.splitlines(), 1):
+                          if BAD.search(line):
+                              hits.append(f"{fp}:{ln}: {line.strip()}")
+          if hits:
+              print('\n'.join(hits[:50]))
+              print(f"ERROR: {len(hits)} forbidden tactic/axiom token(s) found outside comments.")
+              sys.exit(1)
+          print("Clean: zero sorry/admit/native_decide hits outside comments.")
+          EOF
 
       - name: Run hdr5 tag guard (if present)
         run: |
