@@ -172,6 +172,17 @@ jobs:
           else
             lake build
           fi
+      - name: Typecheck standalone clean_sheet Lean specs
+        run: |
+          if [ -d clean_sheet ]; then
+            mkdir -p /tmp/clean_sheet_build/lib
+            for f in clean_sheet/*.lean; do
+              [ -f "$f" ] || continue
+              base="$(basename "$f" .lean)"
+              echo "Typechecking $f..."
+              LEAN_PATH=/tmp/clean_sheet_build/lib lean --root=/tmp/clean_sheet_build -o "/tmp/clean_sheet_build/lib/${base}.olean" "$f"
+            done
+          fi
 
       - name: Syntax-check x86-64 prover assembly (if GNU as present)
         run: |
