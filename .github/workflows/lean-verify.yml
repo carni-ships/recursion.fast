@@ -164,7 +164,7 @@ jobs:
             for mod in CleanSheetCore CleanSheetSoundness CleanSheetCodec CleanSheetExtractor; do
               if [ -f "clean_sheet/${mod}.lean" ]; then
                 echo "Compiling ${mod}.lean..."
-                LEAN_PATH=/tmp/clean_sheet_build/lib lean --root=/tmp/clean_sheet_build -o "/tmp/clean_sheet_build/lib/${mod}.olean" "clean_sheet/${mod}.lean"
+                LEAN_PATH=/tmp/clean_sheet_build/lib lean --root=clean_sheet -o "/tmp/clean_sheet_build/lib/${mod}.olean" "clean_sheet/${mod}.lean"
               fi
             done
           elif [ -n "$TARGET" ]; then
