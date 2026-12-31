@@ -180,7 +180,7 @@ jobs:
               [ -f "$f" ] || continue
               base="$(basename "$f" .lean)"
               echo "Typechecking $f..."
-              LEAN_PATH=/tmp/clean_sheet_build/lib lean --root=/tmp/clean_sheet_build -o "/tmp/clean_sheet_build/lib/${base}.olean" "$f"
+              LEAN_PATH=/tmp/clean_sheet_build/lib lean --root=clean_sheet -o "/tmp/clean_sheet_build/lib/${base}.olean" "$f"
             done
           fi
 
