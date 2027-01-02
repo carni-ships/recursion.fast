@@ -211,6 +211,7 @@ jobs:
         run: |
           if [ -d submissions/final/lean ]; then
             mkdir -p /tmp/final_olean
+            lake build CompPoly.Data.Nat.Bitwise CompPoly.Fields.Binary.BF64.Basic CompPoly.Fields.Binary.BF64.Bytes CompPoly.Fields.Binary.BF64.Ext3 CompPoly.Fields.Binary.BF64.Impl CompPoly.Fields.Binary.BF64.Reduce CompPoly.Fields.Extension
             BASE_LEAN_PATH="$(lake env printenv LEAN_PATH)"
             export LEAN_PATH="/tmp/final_olean:${BASE_LEAN_PATH}"
             ORDER="$(python3 - << 'PYEOF'
