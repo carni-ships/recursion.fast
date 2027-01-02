@@ -187,7 +187,7 @@ jobs:
               [ -f "$f" ] || continue
               base="$(basename "$f" .lean)"
               case " $ORDERED " in *" $base "*) continue ;; esac
-              case "$base" in Lvm6Params17_*|HPQ2_MinGQ_*) continue ;; esac
+              case "$base" in Lvm6Params17_*|HPQ2_MinGQ_*|CleanSheetA_81216*|CleanSheetSweep*) continue ;; esac
               echo "Typechecking $f..."
               LEAN_PATH=/tmp/clean_sheet_build/lib lean --root=clean_sheet -o "/tmp/clean_sheet_build/lib/${base}.olean" "$f"
             done
@@ -201,6 +201,22 @@ jobs:
             lake env lean "$f"
           done
 
+      - name: Typecheck CleanSheetA_81216 and CleanSheetSweep against submissions/final/lean
+        run: |
+          if [ -d submissions/final/lean ]; then
+            for f in clean_sheet/CleanSheetA_81216.lean clean_sheet/CleanSheetSweep.lean; do
+              [ -f "$f" ] || continue
+              echo "Checking $f against submissions/final/lean..."
+              if [ -f submissions/final/lean/lakefile.lean ] || [ -f submissions/final/lean/lakefile.toml ]; then
+                (cd submissions/final/lean && lake env lean "../../../$f")
+              else
+                lake env lean "$f"
+              fi
+            done
+          else
+            echo "submissions/final/lean not present; skipping."
+          fi
+          
       - name: Syntax-check x86-64 prover assembly (if GNU as present)
         run: |
           if command -v as >/dev/null 2>&1; then
