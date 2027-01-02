@@ -187,7 +187,7 @@ jobs:
               [ -f "$f" ] || continue
               base="$(basename "$f" .lean)"
               case " $ORDERED " in *" $base "*) continue ;; esac
-              case "$base" in Lvm6Params17_*) continue ;; esac
+              case "$base" in Lvm6Params17_*|HPQ2_MinGQ_*) continue ;; esac
               echo "Typechecking $f..."
               LEAN_PATH=/tmp/clean_sheet_build/lib lean --root=clean_sheet -o "/tmp/clean_sheet_build/lib/${base}.olean" "$f"
             done
@@ -195,7 +195,7 @@ jobs:
 
       - name: Typecheck Mathlib-backed clean_sheet/Lvm6Params17_*.lean
         run: |
-          for f in clean_sheet/Lvm6Params17_*.lean; do
+          for f in clean_sheet/Lvm6Params17_*.lean clean_sheet/HPQ2_MinGQ_*.lean; do
             [ -f "$f" ] || continue
             echo "Checking $f with lake env lean..."
             lake env lean "$f"
