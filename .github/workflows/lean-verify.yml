@@ -9,6 +9,7 @@ on:
       - "clean_sheet/**"
       - "lean-toolchain"
       - "lakefile.*"
+      - '.github/workflows/lean-verify.yml'
   pull_request:
     paths:
       - "submissions/*/lean/**"
@@ -200,6 +201,11 @@ jobs:
             echo "Checking $f with lake env lean..."
             lake env lean "$f"
           done
+      - name: Cache /tmp/final_olean closure
+        uses: actions/cache@v4
+        with:
+          path: /tmp/final_olean
+          key: ${{ runner.os }}-final-olean-${{ hashFiles('lean-toolchain', 'submissions/final/lean/*.lean') }}
 
       - name: Typecheck CleanSheetA_81216 and CleanSheetSweep against submissions/final/lean
         run: |
@@ -230,6 +236,7 @@ jobs:
           )"
             echo "Building $(echo $ORDER | wc -w) closure modules into /tmp/final_olean..."
             for mod in $ORDER; do
+              [ -f "/tmp/final_olean/${mod}.olean" ] && continue
               echo "  [olean] $mod"
               lake env lean -o "/tmp/final_olean/${mod}.olean" "submissions/final/lean/${mod}.lean"
             done
