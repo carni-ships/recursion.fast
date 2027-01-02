@@ -176,7 +176,7 @@ jobs:
         run: |
           if [ -d clean_sheet ]; then
             mkdir -p /tmp/clean_sheet_build/lib
-            ORDERED="CleanSheetCore CleanSheetSoundness CleanSheetCodec CleanSheetExtractor CleanSheetA2Emit RunnerBridge CleanSheetVM"
+            ORDERED="CleanSheetCore CleanSheetSoundness CleanSheetCodec CleanSheetExtractor CleanSheetA2Emit RunnerBridge CleanSheetVM CleanSheet131kCert CleanSheetSolutionStub CleanSheetFrontierCert"
             for mod in $ORDERED; do
               if [ -f "clean_sheet/${mod}.lean" ]; then
                 echo "Typechecking clean_sheet/${mod}.lean..."
